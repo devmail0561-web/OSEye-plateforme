@@ -34,7 +34,10 @@ export default function Header() {
 
   return (
     <header className="h-14 flex items-center justify-between px-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 shrink-0">
-      <span className="font-semibold text-gray-900 dark:text-white tracking-tight select-none">OSEye</span>
+      <span className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white tracking-tight select-none">
+        <img src="/oseye.svg" alt="" className="h-4 w-auto rounded object-contain" />
+        OSEye
+      </span>
 
       <div className="flex items-center gap-3">
         <span className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">

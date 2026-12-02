@@ -1,9 +1,7 @@
 <div align="center">
 
 <h1>
-  <img src="https://img.shields.io/badge/OSEye-0d1117?style=flat-square&labelColor=0d1117&color=0d1117" alt="" />
-  <br/>
-  OSEye
+  <img src="assets/oseye-logo.png" alt="OSEye" width="360" />
 </h1>
 
 <p><em>La plateforme EDR/SIEM Linux qui voit tout — légère, modulaire et intelligente</em></p>
