@@ -15,7 +15,7 @@
 [![ML](https://img.shields.io/badge/ML-River_online-8b5cf6?style=flat-square)](server/oseye/ml_engine/)
 [![UI](https://img.shields.io/badge/UI-React_18-61DAFB?style=flat-square&logo=react&logoColor=black)](ui/)
 [![Transport](https://img.shields.io/badge/Transport-mTLS_TLS_1.3-22c55e?style=flat-square)](SECURITY.md)
-[![Tests](https://img.shields.io/badge/Tests-585_Python_%7C_28_Go-16a34a?style=flat-square)](#qualité)
+[![Tests](https://img.shields.io/badge/Tests-791_Python_%7C_221_Go-16a34a?style=flat-square)](#qualité)
 
 <br/>
 
@@ -24,6 +24,8 @@
 **OSEye** est une plateforme EDR/SIEM Linux open-core — légère, modulaire et intelligente.
 
 Elle collecte les événements système en temps réel (eBPF, auditd, procfs, réseau), les normalise, les analyse via un moteur de règles et un moteur ML, corrèle les incidents, prend des décisions autonomes avec réponse active, et les présente dans un dashboard web.
+
+> **Support plateformes** — Linux est la plateforme supportée et testée en priorité. Les agents Windows et macOS restent expérimentaux : leur finalisation est **reportée, sans date planifiée pour le moment**. Android, iOS et FreeBSD sont au stade de projet.
 
 ## Fonctionnalités clés
 
@@ -36,7 +38,7 @@ Elle collecte les événements système en temps réel (eBPF, auditd, procfs, r�
 - **Response Engine** — blocage IP (nftables/iptables), quarantaine fichier, kill processus — act-then-notify avec rollback admin
 - **Forensics** — gestion de cas, custody log, exports PDF/MISP/TheHive
 - **Plugin SDK** — extensions Python sandboxées (AnalyzerPlugin, ExporterPlugin, CollectorPlugin), signature Ed25519 requise en prod, upload depuis le dashboard
-- **6 profils de surveillance** — workstation, server, investigation, minimal, compliance, stealth — hot-swap via dashboard
+- **12 profils de surveillance** — workstation, server, investigation, minimal, compliance, stealth, webserver, database, dns, mail, laptop, desktop — hot-swap via dashboard
 - **Dashboard UI** — React 18 TypeScript, sidebar repliable, pages analyste + pages admin RBAC
 - **Déploiement distribué** — `OSEYE_SERVER_ROLE=collector|worker|api` pour déployer les composants sur des nœuds séparés. Synchronisation via Redis (JWT, WebSocket, policy push, decision leader).
 
@@ -45,12 +47,12 @@ Elle collecte les événements système en temps réel (eBPF, auditd, procfs, r�
 ```
 [Agent Go]  ──gRPC/mTLS TLS1.3──►  [Server Python]
   eBPF                                Normalizer
-  auditd                              Rule Engine (35 règles, hot-reload)
+  auditd                              Rule Engine (45 règles, hot-reload)
   procfs           ◄──commands──      ML Engine (online, checkpoint 5min)
   responder                           TI Engine (3 providers)
   (BLOCK_IP                           Correlation Engine
    QUARANTINE_FILE                    Decision Engine → Response Engine
-   KILL_PROCESS)                      Policy Engine (6 profils)
+   KILL_PROCESS)                      Policy Engine (12 profils)
                                       Plugin System (IPC Unix socket)
                                       FastAPI REST + WebSocket
                                            │
@@ -142,7 +144,7 @@ Upload depuis le dashboard admin → `/api/v1/plugins/upload`. Signature Ed25519
 
 ## Qualité
 
-**585 tests Python** (unit + integration + scénarios), **28 packages Go** — tout vert.
+**791 tests Python** collectés (unit + intégration + scénarios), **221 tests Go** et **85 tests UI** — CI verte sur Linux.
 
 ## Configuration agent
 

@@ -4,6 +4,16 @@ All notable changes to OSEye are documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — 2026-12-02
+
+### Added
+- **Branding** : assets officiels OSEye (`assets/oseye-logo.*`, `assets/oseye-icone.*`), logo dans le README, favicon et icône du dashboard UI
+
+### Changed
+- **Documentation** : resynchronisation de l'état du projet (`README.md`, `docs/DESCRIPTION.md`, `docs/internal/PROGRESS.md`, `docs/internal/ROADMAP_REMAINING.md`, site Astro)
+- **Compteurs** : 791 tests Python, 221 tests Go, 85 tests UI, 12 profils de surveillance, 45 règles YAML
+- **Support plateformes** : Linux reste la plateforme supportée ; finalisation Windows/macOS reportée sans date planifiée
+
 ## [0.3.0-alpha.2] — 2026-08-19
 
 ### Added

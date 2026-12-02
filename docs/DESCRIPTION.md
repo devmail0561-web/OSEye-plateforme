@@ -1,14 +1,14 @@
 # OSEye — Description du Projet
 
-**Version:** 1.0  
-**Date:** 2026-08-06  
+**Version:** 1.1<br>
+**Date:** 2026-12-02<br>
 **Classification:** Confidentiel — usage interne
 
 ---
 
 ## Vue d'ensemble
 
-**OSEye** est une plateforme EDR (Endpoint Detection and Response) / SIEM (Security Information and Event Management) open-core conçue pour Linux, Windows et macOS. Elle vise à égaler les solutions commerciales (CrowdStrike, SentinelOne, Wazuh) tout en restant légère, modulaire, extensible et accessible.
+**OSEye** est une plateforme EDR (Endpoint Detection and Response) / SIEM (Security Information and Event Management) open-core conçue en priorité pour Linux, avec des agents Windows et macOS expérimentaux. Elle vise à égaler les solutions commerciales (CrowdStrike, SentinelOne, Wazuh) tout en restant légère, modulaire, extensible et accessible.
 
 ### Mission
 
@@ -21,14 +21,14 @@ Fournir une solution de détection, d'analyse comportementale et de réponse aux
 
 ### Statut actuel
 
-**Phase 1 complétée** (août 2026) :
-- Pipeline ingestion → stockage → query opérationnel
-- Agent Go avec collecteur eBPF Linux fonctionnel
-- Serveur Python avec API REST + gRPC
-- Tests de charge validés (100k events/s)
-- Communication agent↔server sécurisée (mTLS)
+**Version 0.3.0-alpha.2** — pré-release (19 août 2026) :
+- Phases 1 à 10 complètes : ingestion, stockage, détection, ML, TI, corrélation, décisions, réponse, forensics, policy et plugins
+- Agent Linux complet avec les 9 collecteurs, packaging `.deb` / `.rpm` et déploiement distribué
+- Serveur Python avec API REST + gRPC, dashboard React et 12 profils de surveillance
+- 791 tests Python collectés, 221 tests Go et 85 tests UI — CI Linux verte
+- Communication agent↔serveur sécurisée (mTLS, signatures Ed25519, journal BLAKE3)
 
-**Prochaine étape :** Phase 2 — complétion des 9 collecteurs Linux et robustesse agent
+**État du support :** Linux est la plateforme supportée. Les agents Windows et macOS sont expérimentaux et leur finalisation est reportée, sans date planifiée pour le moment. Android, iOS et FreeBSD restent au stade de projet.
 
 ---
 
@@ -47,10 +47,11 @@ Fournir une solution de détection, d'analyse comportementale et de réponse aux
 
 ### Compatibilité
 
-- **Linux** : RHEL 8+, Ubuntu 20.04+, Debian 11+, SUSE SLES 15+ (kernel 5.4+)
-- **Windows** : Server 2019+, 10/11 (build 1809+)
-- **macOS** : 12 Monterey+
-- **Architectures** : amd64, arm64
+- **Linux** : RHEL 8+, Ubuntu 20.04+, Debian 11+, SUSE SLES 15+ (kernel 5.10+ pour eBPF) — **supporté**
+- **Windows** : Server 2019+, 10/11 — **expérimental, non supporté, finalisation reportée**
+- **macOS** : 12 Monterey+ — **expérimental, EndpointSecurity encore au stade de stub, finalisation reportée**
+- **Android / iOS / FreeBSD** : planifié, non implémenté
+- **Architectures** : amd64, arm64 (builds Linux)
 
 ---
 
@@ -129,8 +130,9 @@ Fournir une solution de détection, d'analyse comportementale et de réponse aux
 8. **udev** — Périphériques USB/HID branchés/débranchés
 9. **syslog** — Logs applicatifs traditionnels
 
-**Windows** : ETW (Event Tracing for Windows), Windows Event Log, Registry, Sysmon  
-**macOS** : EndpointSecurity, FSEvents, Unified Logging
+**Windows (expérimental)** : ETW via `Get-WinEvent` (polling), Event Log, Registry, toolhelp32, fswatch, winnetstat. Les providers noyau temps réel, Sysmon et WMI ne sont pas encore implémentés.
+
+**macOS (expérimental)** : EndpointSecurity (stub sans événements), ps, kqueue, Unified Logging, darwinnet. L'intégration EndpointSecurity complète (CGO + entitlement Apple + notarisation) reste à faire.
 
 ---
 
@@ -138,7 +140,7 @@ Fournir une solution de détection, d'analyse comportementale et de réponse aux
 
 ### 1. Rule Engine (détection statique)
 
-- **30+ règles YAML/TOML** couvrant MITRE ATT&CK :
+- **45 règles YAML** couvrant MITRE ATT&CK :
   - Credential Access (shadow file, hashdump, keychain)
   - Privilege Escalation (sudo abuse, SUID binaries)
   - Persistence (cron, systemd services, startup items)
@@ -167,7 +169,7 @@ Fournir une solution de détection, d'analyse comportementale et de réponse aux
   - AbuseIPDB (réputation IP)
   - VirusTotal (hash fichiers)
   - MISP (IOCs partagés)
-  - STIX/TAXII (standards CTI)
+  - STIX/TAXII (standards CTI) — prévu, non implémenté
 - **Cache local Redis** (TTL 7 jours) pour limiter les requêtes API
 - **Score agrégé** : CLEAN, SUSPICIOUS, MALICIOUS
 
@@ -264,7 +266,7 @@ ELSE IF severity=HIGH AND ml_anomaly_score > 0.8
 - **PDF** : rapport exécutif avec timeline, IOCs, décisions
 - **MISP** : publication d'IOCs vers communauté
 - **TheHive/Cortex** : intégration SOAR
-- **STIX 2.1** : standard CTI interopérable
+- **STIX 2.1** : standard CTI interopérable — ingestion prévue, non implémentée
 
 ---
 
@@ -282,11 +284,11 @@ ELSE IF severity=HIGH AND ml_anomaly_score > 0.8
 
 ### Packages disponibles
 
-- **Linux** : `.deb` (Debian/Ubuntu), `.rpm` (RHEL/CentOS/Fedora)
-- **Windows** : `.msi` (GUI installer), `.exe` (silent install)
-- **macOS** : `.pkg` (Apple Installer)
-- **Docker** : `ghcr.io/oseye/agent`, `ghcr.io/oseye/server`, `ghcr.io/oseye/ui`
-- **Kubernetes** : Helm chart (`helm install oseye oseye/oseye`)
+- **Linux** : `.deb` (Debian/Ubuntu), `.rpm` (RHEL/CentOS/Fedora), archives `.tar.gz`
+- **Docker** : images agent, serveur et UI
+- **Kubernetes** : déploiement via manifestes Helm fournis
+- **Windows** : `.msi` / `.exe` — **non disponibles**, finalisation reportée
+- **macOS** : `.pkg` / `.dmg` — **non disponibles**, finalisation reportée
 
 ### Automation
 
@@ -345,7 +347,7 @@ ELSE IF severity=HIGH AND ml_anomaly_score > 0.8
 ### Open Source (Apache 2.0)
 
 - **Core engine** : collecteurs, rule engine, API, storage, UI basique
-- **Règles MITRE** : 30+ règles baseline
+- **Règles MITRE** : 45 règles baseline
 - **Documentation** : complète, publique
 - **Communauté** : GitHub, Discord, forums
 
@@ -362,19 +364,30 @@ ELSE IF severity=HIGH AND ml_anomaly_score > 0.8
 
 ## Roadmap
 
-### 2026 (v1.x)
+### Réalisé (2026)
 
-- **Q3** : Phase 1-3 — pipeline complet + détection rule-based
-- **Q4** : Phase 4-6 — TI + ML + Decision Engine
+- **Phases 1 à 10** : pipeline complet, détection, ML, TI, corrélation, décisions, réponse, forensics, policy et plugins
+- **0.3.0-alpha.2** : architecture distribuée, agents multi-plateformes expérimentaux, packaging Linux et refonte UI
+- **CI self-hosted** : 6 jobs verts sur Linux (Go, Python, TypeScript, builds amd64/arm64)
 
-### 2027 (v2.x)
+### Priorités immédiates
 
-- **Q1** : Phase 7-8 — Forensics + Plugin SDK
-- **Q2** : Phase 9-10 — UI finale + hardening
-- **Q3** : v2.0 GA — production-ready
-- **Q4** : Phase 11 — scaling (multi-region, ClickHouse clustering)
+- Stabilisation et durcissement du cœur Linux
+- Réduction de la dette documentaire et des écarts roadmap/code
+- Fiabilisation de la chaîne de release
+- Corrections de bugs et qualité des tests
 
-### 2028+ (v3.x)
+### Reporté / non planifié pour le moment
+
+- **Windows / macOS** : agents expérimentaux, finalisation reportée sans date
+- **EndpointSecurity macOS** : implémentation complète CGO + entitlement + notarisation
+- **ETW temps réel Windows** : providers Kernel-Process / Kernel-Network
+- **CI cross-platform** : runners Windows/macOS dédiés
+- **STIX/TAXII** : ingestion de feeds et bundles
+- **Packaging Windows/macOS** : MSI, NSIS, PKG, DMG
+- **Android / iOS / FreeBSD** : support plateforme
+
+### 2027+ (vision)
 
 - **Cloud SaaS** : OSEye Cloud (agents → cloud-hosted server)
 - **Managed agents** : agent as a service (pas d'install local)
@@ -397,6 +410,6 @@ ELSE IF severity=HIGH AND ml_anomaly_score > 0.8
 
 ---
 
-**Auteur :** @virus-one  
-**Dernière mise à jour :** 2026-08-06  
+**Auteur :** @virus-one<br>
+**Dernière mise à jour :** 2026-12-02<br>
 **Statut :** Vivant — mis à jour à chaque phase
